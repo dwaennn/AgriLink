@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}AgriLink Antique{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}" aria-label="AgriLink Antique home">
+      <img src="{{ url_for('static', filename='images/agrilink-logo.png') }}" alt="AgriLink Antique">
+    </a>
+
+    <form class="header-search" method="get" action="{{ url_for('index') }}">
+      <input type="search" name="q" placeholder="Search rice, vegetables, fruits..." value="{{ request.args.get('q', '') }}" aria-label="Search products">
+      <button type="submit" aria-label="Search">
+        <img src="{{ url_for('static', filename='images/icons/search.png') }}" alt="">
+      </button>
+    </form>
+
+    <a class="cart-link" href="{{ url_for('cart') }}" aria-label="Shopping cart">
+      <img src="{{ url_for('static', filename='images/icons/cart.png') }}" alt="">
+    </a>
+
+    <nav class="main-nav" aria-label="Main navigation">
+      <a class="marketplace-link" href="{{ url_for('index') }}">
+        <img src="{{ url_for('static', filename='images/icons/marketplace.png') }}" alt="">
+        <span>Marketplace</span>
+      </a>
+      {% if session.get('user_id') %}
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <span class="nav-user">{{ session.get('name') }}</span>
+        <a href="{{ url_for('logout') }}">Logout</a>
+      {% else %}
+        <a href="{{ url_for('login') }}">Login</a>
+        <a class="join-button" href="{{ url_for('register') }}">Join AgriLink</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="container {% block main_class %}{% endblock %}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-wrap">
+        {% for category, message in messages %}
+          <div class="alert {{ category }}">{{ message }}</div>
+        {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <b>AgriLink Antique</b> · Supporting local farmers, one harvest at a time.<br>
+    <small>Community marketplace · Verify product details and arrange payment directly with the seller.</small>
+  </footer>
+</body>
+</html>

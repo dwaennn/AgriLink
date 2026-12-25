@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+
+<div class="form-wrap">
+    <div class="form-card">
+        
+        <span class="eyebrow">WELCOME BACK</span>
+
+        <h1>Log in to AgriLink</h1>
+
+        <form method="post" class="stack-form">
+
+            <label>Email address<input type="email" name="email" required></label>
+
+            <label>Password<input type="password" name="password" required></label>
+
+            <button class="button full" type="submit">Log in</button>
+
+        </form>
+
+        <div class="demo-box"><b>Demo farmer account</b><br>Email: farmer@agrilink.local<br>Password: demo123</div>
+
+        <p class="form-foot">New to AgriLink? <a href="{{ url_for('register') }}">Create an account</a></p>
+    </div>
+</div>
+
+{% endblock %}

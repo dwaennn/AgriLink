@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Shopping cart{% endblock %}
+{% block content %}
+
+<div class="section-head">
+
+    <div>
+        <span class="eyebrow">YOUR SELECTION</span>
+        <h1>Shopping cart</h1>
+    </div>
+    
+    <a href="{{ url_for('index') }}" class="clear-link">← Continue shopping</a>
+
+</div>
+
+{% if items %}
+
+<form method="post" action="{{ url_for('update_cart') }}">
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+
+                <tr>
+                    <th>Product</th>
+                    <th>Farmer</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in items %}
+                
+                <tr>
+                    <td><b>{{ item.product.name }}</b><small class="block">{{ item.product.municipality }}</small></td>
+                    <td>{{ item.product.farmer_name }}</td>
+                    <td>₱{{ '%.2f'|format(item.product.price) }}/{{ item.product.unit }}</td>
+                    <td><input class="qty-input" type="number" name="qty_{{ item.product.id }}" min="0" max="{{ item.product.stock }}" value="{{ item.quantity }}"></td>
+                    <td>₱{{ '%.2f'|format(item.subtotal) }}</td>
+                </tr>{% endfor %}
+
+            </tbody>
+        </table>
+    </div>
+
+    <div class="cart-actions">
+
+        <button class="button secondary" type="submit">Update cart</button>
+
+        <div class="total">Total <strong>₱{{ '%.2f'|format(total) }}</strong></div>
+
+    </div>
+
+</form>
+<div class="checkout-note">
+    <p>Orders are requests only. The farmer will contact you to confirm availability, pickup or delivery, and payment.</p>
+
+    {% if session.get('role') == 'buyer' %}
+
+    <form method="post" action="{{ url_for('checkout') }}">
+        <button class="button" type="submit">Place order</button>
+    </form>
+    
+    {% elif not session.get('user_id') %}
+    
+    <a class="button" href="{{ url_for('login') }}">Log in to checkout</a>
+    
+    {% else %}
+    
+    <p class="muted">Farmer accounts cannot place buyer orders. Log in with a buyer account.</p>
+    
+    {% endif %}
+
+</div>
+
+{% else %}
+
+<div class="empty-state">
+
+    <div>🛒</div>
+    <h2>Your cart is empty</h2>
+    <a class="button" href="{{ url_for('index') }}">Browse products</a>
+
+</div>
+
+{% endif %}
+{% endblock %}

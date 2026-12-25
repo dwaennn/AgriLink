@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.id }}
+{% endblock %}
+{% block content %}
+
+<div class="section-head">
+    <div>
+        <span class="eyebrow">ORDER DETAILS</span>
+        <h1>Order #{{ order.id }}</h1>
+    </div>
+    
+    <span class="status large-status">{{ order.status }}</span>
+
+</div>
+
+
+<div class="detail-grid">
+    <div class="form-card">
+        <h3>Order items</h3>
+        {% for i in items %}
+        
+        <div class="order-line">
+            <span>{{ i.product_name }} × {{ i.quantity}}</span>
+            <b>₱{{ '%.2f'|format(i.unit_price*i.quantity) }}</b>
+        </div>
+        
+        {% endfor %}
+
+
+        <hr>
+
+        <div class="order-line"><b>Total</b><strong>₱{{ '%.2f'|format(order.total) }}</strong></div>
+
+    </div>
+
+    <div class="form-card">
+        <h3>Contact information</h3>
+        <p><b>Farmer:</b> {{ order.farmer_name }}<br>{{ order.farmer_phone }}</p>
+        <p><b>Buyer:</b> {{ order.buyer_name }}<br>{{ order.buyer_phone }}</p>
+        <p class="muted small">Contact each other to agree on product availability, pickup or delivery, and payment.</p>
+    </div>
+</div>
+
+<a class="clear-link" href="{{ url_for('dashboard') }}">← Back to dashboard</a>
+
+{% endblock %}

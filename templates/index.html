@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Marketplace | AgriLink Antique{% endblock %}
+{% block body_class %}marketplace-body{% endblock %}
+{% block main_class %}marketplace-main{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <span class="hero-eyebrow">LOCAL HARVEST • LOCAL COMMUNITY</span>
+    <h1>From our farms<br>to your <em>table.</em></h1>
+    <p>Discover fresh agricultural products from farmers across Antique.</p>
+  </div>
+  <div class="hero-media">
+    <img src="{{ url_for('static', filename='images/marketplace-banner.png') }}" alt="Local farmers standing in an agricultural field">
+  </div>
+</section>
+
+<section class="category-bar" aria-label="Product categories">
+  <a class="all-category {% if not selected_category %}active{% endif %}" href="{{ url_for('index', q=q, municipality=selected_municipality) }}">
+    <img src="{{ url_for('static', filename='images/icons/all.png') }}" alt="">
+    <span>All</span>
+  </a>
+  {% for c in categories %}
+    <a class="category-link {% if selected_category == c %}active{% endif %}" href="{{ url_for('index', category=c, municipality=selected_municipality, q=q) }}">{{ c }}</a>
+  {% endfor %}
+  <form class="municipality-filter" method="get" action="{{ url_for('index') }}">
+    <input type="hidden" name="q" value="{{ q }}">
+    <input type="hidden" name="category" value="{{ selected_category }}">
+    <label class="sr-only" for="municipality-select">Filter by municipality</label>
+    <select id="municipality-select" name="municipality" onchange="this.form.submit()">
+      <option value="">All municipalities</option>
+      {% for m in municipalities %}
+        <option value="{{ m }}" {% if selected_municipality == m %}selected{% endif %}>{{ m }}</option>
+      {% endfor %}
+    </select>
+    <img src="{{ url_for('static', filename='images/icons/dropdown.png') }}" alt="" aria-hidden="true">
+  </form>
+</section>
+
+<div class="marketplace-content" id="products">
+  <section class="section-head">
+    <div>
+      <span class="eyebrow">THE COMMUNITY MARKETPLACE</span>
+      <h2>Fresh from local farmers</h2>
+      <p class="muted">Browse products and support growers in your municipality.</p>
+    </div>
+    {% if session.get('role') == 'farmer' %}
+      <a class="button" href="{{ url_for('new_product') }}">＋ Add product</a>
+    {% endif %}
+  </section>
+
+  <div class="product-grid">
+    {% for p in products %}
+      <article class="product-card">
+        <div class="product-visual">
+          {% if p.image_filename %}
+            <img src="{{ url_for('static', filename='uploads/' ~ p.image_filename) }}" alt="{{ p.name }}">
+          {% else %}
+            {{ {'Vegetables':'🥬','Fruits':'🍌','Rice & Grains':'🌾','Root Crops':'🥔','Fish & Seafood':'🐟'}.get(p.category,'🌱') }}
+          {% endif %}
+        </div>
+        <div class="product-info">
+          <span class="tag">{{ p.category }}</span>
+          <h3>{{ p.name }}</h3>
+          <p class="muted small">{{ p.description or 'Fresh local agricultural product.' }}</p>
+          <p class="location">📍 {{ p.municipality }} · {{ p.stock }} {{ p.unit }} available</p>
+          {% if p.stock > 0 %}<span class="availability in-stock">In stock</span>{% else %}<span class="availability out-stock">Out of stock</span>{% endif %}
+          <div class="product-bottom"><div><strong>₱{{ '%.2f'|format(p.price) }}</strong><small> / {{ p.unit }}</small></div></div>
+          <div class="seller-card">
+            <b>{{ p.farmer_name }}</b>
+            <small>Farmer · {{ p.farmer_municipality }}</small>
+            <a class="contact-link" href="tel:{{ p.farmer_phone }}">📞 {{ p.farmer_phone }}</a>
+          </div>
+          {% if p.stock > 0 %}
+            <form method="post" action="{{ url_for('add_to_cart', product_id=p.id) }}" class="add-form">
+              <input type="number" name="quantity" value="1" min="1" max="{{ p.stock }}" aria-label="Quantity">
+              <button class="button" type="submit">Add to cart</button>
+            </form>
+          {% else %}
+            <button class="button secondary full" type="button" disabled>Currently unavailable</button>
+          {% endif %}
+        </div>
+      </article>
+    {% else %}
+      <div class="empty-state"><div>🌱</div><h3>No products found</h3><p>Try changing your search filters, or check back later.</p></div>
+    {% endfor %}
+  </div>
+
+  <section class="join-banner">
+    <div><h2>Are you a local farmer?</h2><p>Showcase your harvest and reach more buyers in Antique.</p></div>
+    <a class="button light" href="{{ url_for('register') }}">Join as a farmer</a>
+  </section>
+</div>
+{% endblock %}

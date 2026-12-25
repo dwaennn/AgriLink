@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}My orders{% endblock %}
+{% block content %}
+
+<div class="section-head">
+    <div>
+        <span class="eyebrow">BUYER SPACE</span>
+        <h1>My orders</h1>
+        <p class="muted">Check the status of your requests.</p>
+    </div>
+    
+    <a class="button" href="{{ url_for('index') }}">Browse products</a>
+
+</div>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Order</th>
+                <th>Farmer</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for o in orders %}
+            <tr>
+                <td>#{{ o.id }}<small class="block">{{ o.created_at }}</small></td>
+                <td>{{ o.farmer_name }}</td>
+                <td>₱{{ '%.2f'|format(o.total) }}</td>
+                <td><span class="status">{{ o.status }}</span></td>
+                <td><a href="{{ url_for('order_detail',order_id=o.id) }}">View</a></td>
+            </tr>
+            
+            {% else %}
+            
+            <tr>
+                <td colspan="5">You have not placed any orders yet.</td>
+            </tr>
+            
+            {% endfor %}
+
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

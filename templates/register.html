@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+
+<div class="form-wrap">
+    <div class="form-card">
+        <span class="eyebrow">BECOME PART OF THE COMMUNITY</span>
+        <h1>Create your account</h1>
+        <p class="muted">Join as a farmer or buyer.</p>
+
+
+        <form method="post" class="stack-form">
+
+            <label>Full name
+                <input name="name" required maxlength="100">
+            </label>
+
+            <label>Email address
+                <input type="email" name="email" required>
+            </label>
+
+            <label>Phone number
+                <input name="phone" required placeholder="09XXXXXXXXX">
+            </label>
+
+            <label>Municipality
+                <select name="municipality" required>
+                    <option value="">Choose municipality</option>
+                    {% for m in municipalities %}
+                    <option>{{ m }}</option>
+
+                    {%endfor %}
+
+                </select>
+            </label>
+
+            <label>Account type
+                <select name="role" required>
+                    <option value="buyer">Buyer</option>
+                    <option value="farmer">Farmer / Seller</option>
+                </select>
+            </label>
+
+            <label>Password
+                <input type="password" name="password" minlength="6" required>
+            </label>
+
+
+            <button class="button full" type="submit">Create account</button>
+
+        </form>
+
+        <p class="form-foot">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Farmer dashboard{% endblock %}
+{% block content %}
+
+<div class="section-head">
+    <div>
+        <span class="eyebrow">FARMER SPACE</span>
+        <h1>Your dashboard</h1>
+        <p class="muted">Manage your products and incoming orders.</p>
+    </div>
+    
+    <a class="button" href="{{ url_for('new_product') }}">＋ Add product</a>
+        
+</div>
+
+<section class="farmer-profile">
+
+    <div class="profile-icon">👨‍🌾</div>
+
+    <div><span class="eyebrow">FARMER PROFILE</span>
+        <h2>{{ farmer_profile.name }}</h2>
+        <p>📞 {{ farmer_profile.phone }} &nbsp; · &nbsp; 📍 {{ farmer_profile.municipality }}</p>
+        <small>{{farmer_profile.email }}</small>
+    </div>
+
+</section>
+
+<div class="stats">
+
+    <div><small>Your products</small><strong>{{ products|length }}</strong></div>
+
+    <div><small>Incoming orders</small><strong>{{ orders|length }}</strong></div>
+
+    <div><small>Pending queue</small><strong>{{ pending_queue|length }}</strong></div>
+
+</div>
+
+<h2 class="subheading">My products</h2>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Availability</th>
+                <th>Location</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for p in products %}
+            
+            <tr>
+                <td><b>{{ p.name }}</b><small class="block">{{ p.category }}</small></td>
+                <td>₱{{ '%.2f'|format(p.price) }}/{{ p.unit }}</td>
+                <td>{{ p.stock }}</td>
+                <td>{% if p.stock > 0 %}<span class="availability in-stock">In stock</span>{% else %}<span class="availability out-stock">Out of stock</span>{% endif %}</td>
+                <td>{{ p.municipality }}</td>
+                <td class="actions">
+                    <a href="{{ url_for('edit_product',product_id=p.id) }}">Edit</a>
+                    <form method="post" action="{{ url_for('delete_product',product_id=p.id) }}" onsubmit="return confirm('Delete this product?')">
+                    <button class="text-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            
+            {% else %}
+            
+            <tr>
+                <td colspan="6">You have not added products yet.</td>
+            </tr>
+            
+            {% endfor %}
+
+        </tbody>
+    </table>
+
+</div>
+
+<h2 class="subheading">Incoming orders</h2>
+
+<div class="table-wrap">
+    <table>
+
+        <thead>
+            <tr>
+                <th>Order</th>
+                <th>Buyer</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Update</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for o in orders %}
+            
+            <tr>
+                <td><a href="{{ url_for('order_detail',order_id=o.id) }}">#{{ o.id }}</a><small class="block">{{o.created_at }}</small></td>
+                <td>{{ o.buyer_name }}<small class="block">{{ o.buyer_phone }}</small></td>
+                <td>₱{{ '%.2f'|format(o.total) }}</td>
+                <td><span class="status">{{ o.status }}</span></td>
+                <td>
+                    <form class="inline-form" method="post" action="{{ url_for('update_order_status',order_id=o.id) }}">
+                        <select name="status">{% for s in ['Pending','Confirmed','Completed','Cancelled'] %}<option {%if o.status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+                        <button class="button small-button">Save</button></form>
+                </td>
+            </tr>
+            
+            {% else %}
+            
+            <tr>
+                <td colspan="5">No orders yet.</td>
+            </tr>
+            
+            {% endfor %}
+
+        </tbody>
+    </table>
+</div>
+
+
+<div class="queue-note"><b>📥 DSTRU FIFO Order Queue</b>
+    <p>Oldest pending orders are processed first.</p>
+    
+    {% if pending_queue %}
+    {% for o in pending_queue %}
+    <span class="queue-chip">Order #{{ o.id }}</span>
+    {% endfor %}
+    {% else %}
+    <span class="muted">No pending orders.</span>
+    {%endif %}
+
+</div>
+{% endblock %}
